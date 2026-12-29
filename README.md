@@ -32,11 +32,27 @@ Or clone the repository and start with Docker Compose.
 
 ## ⚡ Quickstart
 
+### Choose the logins (one-time)
+
+The stack starts only when both variables have a value. MinIO needs at least
+eight characters, the key of LiteLLM has to begin with `sk-`.
+
+```bash
+cat > .env <<EOF
+MINIO_ROOT_PASSWORD=$(openssl rand -hex 16)
+LITELLM_MASTER_KEY=sk-$(openssl rand -hex 16)
+EOF
+chmod 600 .env
+```
+
 ### Start the stack
 
 ```bash
 docker compose up -d
 ```
+
+Every port listens on `127.0.0.1` only. Open Flowise right after the first
+start and create its account there.
 
 ### Load model (one-time)
 
@@ -51,10 +67,10 @@ docker exec -it ollama ollama pull nomic-embed-text
 ## 🔗 Access Points
 
 * **Open WebUI** → [http://localhost:3001](http://localhost:3001) (direct Ollama connection)
-* **Flowise** → [http://localhost:3000](http://localhost:3000) (login: `admin` / `admin`)
+* **Flowise** → [http://localhost:3000](http://localhost:3000) (login: the account of the first visit)
 * **Qdrant Console/API** → [http://localhost:6333](http://localhost:6333)
-* **LiteLLM (OpenAI API)** → [http://localhost:4000/v1](http://localhost:4000/v1) (API key arbitrary, e.g. `dummy-key`)
-* **MinIO Console** → [http://localhost:9001](http://localhost:9001) (`admin` / `adminadmin`)
+* **LiteLLM (OpenAI API)** → [http://localhost:4000/v1](http://localhost:4000/v1) (API key: `LITELLM_MASTER_KEY`)
+* **MinIO Console** → [http://localhost:9001](http://localhost:9001) (`admin` / `MINIO_ROOT_PASSWORD`)
 * **Mock APIs** →
 
   * Ticketsystem: [http://localhost:7010/\_\_admin](http://localhost:7010/__admin)
@@ -68,7 +84,7 @@ docker exec -it ollama ollama pull nomic-embed-text
 * **OpenAI Node**
 
   * Base URL: `http://litellm:4000/v1`
-  * API Key: `dummy-key`
+  * API Key: the value of `LITELLM_MASTER_KEY`
   * Model: `ollama/llama3`
 
 * **Embeddings Node**
