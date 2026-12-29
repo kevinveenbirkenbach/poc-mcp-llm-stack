@@ -38,11 +38,14 @@ The stack starts only when both variables have a value. MinIO needs at least
 eight characters, the key of LiteLLM has to begin with `sk-`.
 
 ```bash
-cat > .env <<EOF
-MINIO_ROOT_PASSWORD=$(openssl rand -hex 16)
-LITELLM_MASTER_KEY=sk-$(openssl rand -hex 16)
-EOF
-chmod 600 .env
+(
+  umask 077 &&
+    touch .env &&
+    chmod 600 .env &&
+    password=$(openssl rand -hex 16) &&
+    key=$(openssl rand -hex 16) &&
+    printf 'MINIO_ROOT_PASSWORD=%s\nLITELLM_MASTER_KEY=sk-%s\n' "$password" "$key" > .env
+)
 ```
 
 ### Start the stack
