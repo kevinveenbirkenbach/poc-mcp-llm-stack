@@ -50,7 +50,12 @@ eight characters, the key of LiteLLM has to begin with `sk-`.
 
 ### Start the stack
 
+Compose prefers a variable your shell exports to the value in `.env`. Remove
+both from every shell you start the stack in, otherwise the generated logins do
+not work:
+
 ```bash
+unset MINIO_ROOT_PASSWORD LITELLM_MASTER_KEY
 docker compose up -d
 ```
 
