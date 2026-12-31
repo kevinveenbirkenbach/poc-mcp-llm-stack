@@ -1,0 +1,3 @@
+#!/bin/sh
+# Param: $DOCKER the real docker; it prints what a start would use instead of starting
+exec "$DOCKER" compose config --format json

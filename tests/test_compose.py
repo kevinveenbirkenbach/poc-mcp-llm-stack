@@ -1,6 +1,9 @@
 import json
 import os
+import re
+import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -43,6 +46,24 @@ class ComposeTest(unittest.TestCase):
         services = self.services()
         self.assertEqual(services["litellm"]["environment"]["LITELLM_MASTER_KEY"], CHOSEN["LITELLM_MASTER_KEY"])
         self.assertEqual(services["flowise"]["environment"]["OPENAI_API_KEY"], CHOSEN["LITELLM_MASTER_KEY"])
+
+    def test_the_quickstart_uses_the_generated_logins_although_the_shell_exports_others(self):
+        quickstart = (ROOT / "README.md").read_text().split("## ⚡ Quickstart")[1].split("### Load model")[0]
+        commands = "\n".join(re.findall(r"^```bash\n(.*?)^```$", quickstart, re.DOTALL | re.MULTILINE))
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(ROOT / "docker-compose.yml", folder)
+            search_path = f"{ROOT / 'tests' / 'fixtures'}{os.pathsep}{os.environ['PATH']}"
+            done = subprocess.run(
+                ["bash", "-euc", commands],
+                cwd=folder, env=os.environ | CHOSEN | {"DOCKER": shutil.which("docker"), "PATH": search_path},
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(done.returncode, 0, done.stderr)
+            generated = dict(line.split("=", 1) for line in (Path(folder) / ".env").read_text().splitlines())
+        services = json.loads(done.stdout)["services"]
+        self.assertEqual(generated.keys(), CHOSEN.keys())
+        self.assertEqual(services["minio"]["environment"]["MINIO_ROOT_PASSWORD"], generated["MINIO_ROOT_PASSWORD"])
+        self.assertEqual(services["litellm"]["environment"]["LITELLM_MASTER_KEY"], generated["LITELLM_MASTER_KEY"])
 
 
 if __name__ == "__main__":
